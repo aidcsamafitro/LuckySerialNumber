@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hytera Lucky Serial Number</title>
 
+<!-- EMAILJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
 <style>
 body{
     margin:0;
@@ -86,9 +89,14 @@ button:hover{
 <div class="container">
 
 <h1>🎁 Hytera Lucky Serial Number</h1>
-<small>Upload database SN partner, sistem akan mendeteksi serial number pemenang.</small>
+<small>Upload database SN Unit, Jika Beruntung Sistem akan mendeteksi SN Pemenang secara otomatis.</small>
 
+<!-- INPUT NAMA PERUSAHAAN -->
+<input type="text" id="companyName" placeholder="Nama Perusahaan (Wajib Diisi)">
+
+<!-- UPLOAD FILE -->
 <input type="file" id="fileInput">
+
 <button onclick="loadDatabase()">UPLOAD DATABASE</button>
 
 <div id="hasil"></div>
@@ -97,23 +105,34 @@ button:hover{
 
 <script>
 
+// ==========================================
+// EMAILJS CONFIGURATION
+// SILAKAN GANTI 3 DATA INI DARI EMAILJS
+// ==========================================
+emailjs.init("YOUR_PUBLIC_KEY");
+
 // =======================================
 // DAFTAR SERIAL NUMBER PEMENANG
-// TAMBAHKAN DI SINI
 // =======================================
-
 const snPemenang = [
-    "SN123456",
-    "SN778899",
-    "SN555666",
-    "SN999111",
-    "SN888777"
+    "ABC123456",
+    "BCA778899",
+    "111111ABC",
+    "222222ABC",
+    "333333BDA"
 ];
 
 function loadDatabase(){
 
+    let company = document.getElementById("companyName").value.trim();
     let file = document.getElementById("fileInput").files[0];
     let hasil = document.getElementById("hasil");
+
+    // Mandatory Nama Perusahaan
+    if(company == ""){
+        alert("Nama Perusahaan wajib diisi.");
+        return;
+    }
 
     if(!file){
         alert("Silakan pilih file database terlebih dahulu.");
@@ -130,7 +149,7 @@ function loadDatabase(){
         .map(x => x.trim().toUpperCase())
         .filter(x => x != "");
 
-        // cari pemenang yang ada di database
+        // Cari pemenang
         let winnerFound = snPemenang.filter(sn => databaseSN.includes(sn));
 
         if(winnerFound.length > 0){
@@ -149,9 +168,21 @@ function loadDatabase(){
                 </div>
 
                 <div class="winner-box">
+                    <b>Perusahaan:</b> ${company}<br><br>
                     ${listWinner}
                 </div>
             `;
+
+            // ==========================================
+            // KIRIM EMAIL NOTIFIKASI
+            // ==========================================
+            emailjs.send("YOUR_SERVICE_ID","YOUR_TEMPLATE_ID",{
+                to_email: "abdul.rahman@samafitro.co.id",
+                company_name: company,
+                total_sn: databaseSN.length,
+                winner_sn: winnerFound.join(", "),
+                check_time: new Date().toLocaleString()
+            });
 
         }else{
 
