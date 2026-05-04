@@ -1,178 +1,164 @@
-<!-- ===================================== -->
-<!-- FILE : index.html -->
-<!-- HYTERA LUCKY SN RECORD FINAL -->
-<!-- ===================================== -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hytera Lucky Serial Number</title>
-
-<style>
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:linear-gradient(135deg,#0d1b2a,#1b263b,#415a77);
-color:white;
-display:flex;
-justify-content:center;
-align-items:center;
-min-height:100vh;
-padding:30px;
-}
-
-.container{
-width:560px;
-background:rgba(255,255,255,0.08);
-padding:35px;
-border-radius:20px;
-box-shadow:0 0 25px rgba(0,0,0,.3);
-}
-
-input,button{
-width:100%;
-padding:14px;
-margin-top:12px;
-border:none;
-border-radius:10px;
-}
-
-button{
-background:#00c853;
-color:white;
-font-weight:bold;
-cursor:pointer;
-}
-
-.result{
-margin-top:20px;
-padding:15px;
-border-radius:10px;
-font-weight:bold;
-text-align:center;
-}
-
-.success{background:#1b5e20;}
-.fail{background:#b71c1c;}
-</style>
+    <meta charset="UTF-8">
+    <title>HYTERA REWARD CLAIM BY SAMAFITRO</title>
+    <style>
+        body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#0d1b2a,#1b263b,#415a77);color:white;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;}
+        .container{width:100%;max-width:700px;background:rgba(255,255,255,0.08);padding:35px;border-radius:20px;box-shadow:0 0 25px rgba(0,0,0,0.5);backdrop-filter:blur(10px);}
+        .logoTop, .logoMid, .logoBottom{text-align:center;margin-bottom:15px;}
+        .logoTop img{max-width:320px;} .logoMid img{max-width:180px;} .logoBottom img{max-width:200px;}
+        input, button, textarea{width:100%;padding:14px;margin-top:10px;border-radius:10px;border:none;box-sizing:border-box;font-size:14px;}
+        input, textarea{background:white;color:#333;}
+        button{background:#00c853;color:white;font-weight:bold;cursor:pointer;transition:0.3s;}
+        button:hover{background:#00b248;}
+        button:disabled{background:#555 !important;cursor:not-allowed;}
+        .result{margin-top:20px;padding:20px;border-radius:12px;text-align:center;font-weight:bold;line-height:1.5;}
+        .warning{background:#b71c1c; border:2px solid #ffeb3b;}
+        .success{background:#1b5e20; border:2px solid #00c853;}
+        .claimBox{display:none;margin-top:20px;background:rgba(255,255,255,0.05);padding:20px;border-radius:15px;border:1px solid rgba(255,255,255,0.1);}
+        #loading{display:none;text-align:center;margin-top:10px;color:#ffeb3b;font-style:italic;}
+    </style>
 </head>
-
 <body>
 
 <div class="container">
+    <div class="logoTop"><img src="samafitro.png" alt="Samafitro"></div>
+    <div class="logoMid"><img src="aidc.png" alt="AIDC"></div>
+    
+    <h2 style="text-align:center">🎁 HYTERA REWARD CLAIM</h2>
+    
+    <input type="text" id="partnerName" placeholder="Nama PT Partner (Wajib)">
+    <input type="text" id="partnerPic" placeholder="Nama PIC Partner">
+    
+    <label style="display:block;margin-top:15px;font-size:13px;">Upload Database SN (.txt)</label>
+    <input type="file" id="dbFile" accept=".txt">
+    
+    <button id="btnCheck" onclick="checkProcess()">VERIFIKASI DATA</button>
+    <div id="loading">Sedang memverifikasi ke server... ⏳</div>
+    
+    <div id="hasil"></div>
 
-<h2>🎁 Hytera Lucky Serial Number</h2>
+    <div class="claimBox" id="claimBox">
+        <h3 style="text-align:center;margin-top:0;">📋 Form Kelengkapan Klaim</h3>
+        <input type="text" id="endUser" placeholder="Nama PT End User">
+        <input type="text" id="invoiceNo" placeholder="Nomor Invoice / DO / Surat Jalan">
+        <input type="text" id="customerPic" placeholder="Nama PIC Customer (Opsional)">
+        
+        <label style="display:block;margin-top:10px;font-size:13px;">Upload Scan Invoice/DO (Wajib)</label>
+        <input type="file" id="invFile" accept=".pdf,.jpg,.jpeg,.png">
+        
+        <textarea id="notes" placeholder="Catatan tambahan..."></textarea>
+        
+        <button id="btnSubmit" onclick="submitFinal()" style="background:#2979ff;">KIRIM KLAIM SEKARANG</button>
+    </div>
 
-<input type="text" id="companyName" placeholder="Nama Perusahaan (Wajib)">
-
-<label>Upload Database SN (.txt / csv)</label>
-<input type="file" id="fileInput">
-
-<button onclick="loadDatabase()">UPLOAD DATABASE</button>
-
-<div id="hasil"></div>
-
+    <div class="logoBottom"><img src="HYT.png" alt="Hytera"></div>
 </div>
 
 <script>
+// DAFTAR SN PEMENANG (Sesuaikan dengan data Anda)
+const snPemenang = ["ABC123456","BCA778899","111111ABC","222222ABC","333333BDA"]; 
 
-// =======================================
-// SERIAL NUMBER PEMENANG
-// =======================================
-const snPemenang = [
-"ABC123456",
-"BCA778899",
-"111111ABC",
-"222222ABC",
-"333333BDA"
-];
+// PENTING: GANTI DENGAN URL WEB APP ANDA
+const sheetURL = "https://script.google.com/macros/s/AKfycbyDM6OpkgPa9m6xMQ9HuggUukvWM4WqCzFSxsALqsXLPBwHnnPbIQrbN15P-hY3bniFhw/exec"; 
 
-// =======================================
-// GANTI DENGAN URL GOOGLE SCRIPT NANTI
-// =======================================
-const sheetURL = "https://script.google.com/macros/s/AKfycbwPc0kx6LY0fgPZxVW5J1-8Ro-wpDSEkoDAvkqlu-5pLI8y2-dh2Xv7MipV5KzHeWaAfw/exec";
+let currentSN = "";
 
-function loadDatabase(){
+async function checkProcess() {
+    let partner = document.getElementById("partnerName").value.trim();
+    let file = document.getElementById("dbFile").files[0];
+    
+    if(!partner || !file) return alert("Mohon lengkapi Nama PT dan File SN!");
 
-let company = document.getElementById("companyName").value.trim();
-let file = document.getElementById("fileInput").files[0];
-let hasil = document.getElementById("hasil");
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("btnCheck").disabled = true;
+    document.getElementById("hasil").innerHTML = "";
+    document.getElementById("claimBox").style.display = "none";
 
-if(company==""){
-alert("Nama perusahaan wajib diisi");
-return;
+    let reader = new FileReader();
+    reader.onload = async (e) => {
+        let text = e.target.result.trim().toUpperCase();
+        // Cari SN pemenang di dalam file txt
+        let foundSN = snPemenang.filter(sn => text.includes(sn));
+		currentSN = foundSN.join(", ");
+
+        if(currentSN) {
+            try {
+                let res = await fetch(`${sheetURL}?checkSN=${currentSN}`);
+                let data = await res.json();
+
+                if(data.exists) {
+                    // SILENT SUBMIT: Data masuk GSheet sebagai "DOUBLE CLAIM" tanpa user tahu
+                    await silentReport(partner, document.getElementById("partnerPic").value, currentSN, data.partner);
+                    
+                    // BLOKIR: Muncul notifikasi dan form dihilangkan
+                    document.getElementById("hasil").innerHTML = `
+                        <div class="result warning">
+                            🛑 KLAIM DITOLAK!<br>
+                            SN <b>${currentSN}</b> sudah pernah diklaim sebelumnya oleh:<br>
+                            <span style="text-decoration:underline; font-size:1.2em;">${data.partner}</span><br><br>
+                            Satu SN hanya bisa diklaim satu kali. Silakan hubungi admin jika ini adalah unit Anda.
+                        </div>`;
+                } else {
+                    // SN BERSIH: Form klaim dibuka
+                    document.getElementById("hasil").innerHTML = `<div class="result success">🎉 SN VALID: ${currentSN}<br>Silakan lengkapi data di bawah.</div>`;
+                    document.getElementById("claimBox").style.display = "block";
+                }
+            } catch(err) { alert("Gagal koneksi ke database."); }
+        } else {
+            document.getElementById("hasil").innerHTML = `<div class="result" style="background:#444">😢 SN Tidak Terdaftar sebagai pemenang.</div>`;
+        }
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("btnCheck").disabled = false;
+    };
+    reader.readAsText(file);
 }
 
-if(!file){
-alert("Silakan upload file database");
-return;
+// Fungsi mengirim data otomatis ke GSheet jika terdeteksi Double Claim
+async function silentReport(partner, pic, sn, owner) {
+    let payload = {
+        partner: partner,
+        partner_pic: pic,
+        winner: sn,
+        status: `DOUBLE CLAIM / FRAUD (Prev: ${owner})`,
+        notes: `User mencoba klaim ulang SN yang sudah diklaim PT lain.`,
+        time: new Date().toLocaleString()
+    };
+    fetch(sheetURL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
 }
 
-let reader = new FileReader();
+async function submitFinal() {
+    let invFile = document.getElementById("invFile").files[0];
+    if(!invFile) return alert("Wajib upload scan Invoice/DO!");
 
-reader.onload = function(e){
+    let btn = document.getElementById("btnSubmit");
+    btn.disabled = true;
+    btn.innerText = "Mengirim...";
 
-let isi = e.target.result;
+    let payload = {
+        partner: document.getElementById("partnerName").value,
+        partner_pic: document.getElementById("partnerPic").value,
+        winner: currentSN,
+        end_user: document.getElementById("endUser").value,
+        invoice: document.getElementById("invoiceNo").value,
+        invoice_file: invFile.name,
+        customer_pic: document.getElementById("customerPic").value,
+        notes: document.getElementById("notes").value,
+        status: "PENDING VERIFICATION",
+        time: new Date().toLocaleString()
+    };
 
-let databaseSN = isi.split(/\r?\n/)
-.map(x=>x.trim().toUpperCase())
-.filter(x=>x!="");
-
-let winnerFound = snPemenang.filter(sn => databaseSN.includes(sn));
-
-let status = "";
-let winner = "-";
-
-if(winnerFound.length > 0){
-
-status = "MENANG";
-winner = winnerFound.join(", ");
-
-hasil.innerHTML = `
-<div class="result success">
-🎉 SELAMAT! Ditemukan ${winnerFound.length} SN Pemenang<br><br>
-${winner}
-</div>
-`;
-
-}else{
-
-status = "TIDAK MENANG";
-
-hasil.innerHTML = `
-<div class="result fail">
-😢 Tidak ada serial number pemenang.
-</div>
-`;
-
+    try {
+        await fetch(sheetURL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+        alert("Klaim berhasil dikirim!");
+        location.reload();
+    } catch(err) { 
+        alert("Gagal kirim data."); 
+        btn.disabled = false; 
+        btn.innerText = "KIRIM KLAIM SEKARANG";
+    }
 }
-
-// =======================================
-// KIRIM DATA KE GOOGLE SHEET
-// =======================================
-fetch(sheetURL,{
-method:"POST",
-mode:"no-cors",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({
-company:company,
-total_sn:databaseSN.length,
-status:status,
-winner:winner,
-check_time:new Date().toLocaleString()
-})
-});
-
-}
-
-reader.readAsText(file);
-
-}
-
 </script>
-
 </body>
 </html>
